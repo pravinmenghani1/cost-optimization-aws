@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Cost Optimization & FinOps Strategies - FIXED VERSION</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .slide {
+            background: white;
+            margin: 20px 0;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 80vh;
+            display: none;
+        }
+        
+        .slide.active {
+            display: block;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        h2 {
+            color: #34495e;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-left: 5px solid #e74c3c;
+            padding-left: 20px;
+        }
+        
+        h3 {
+            color: #2980b9;
+            font-size: 1.5em;
+            margin: 20px 0 15px 0;
+        }
+        
+        .strategy-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+            transition: transform 0.3s ease;
+        }
+        
+        .strategy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .cost-impact {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .high-impact { background: #e74c3c; color: white; }
+        .medium-impact { background: #f39c12; color: white; }
+        .low-impact { background: #27ae60; color: white; }
+        
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .nav-btn:hover {
+            background: #2980b9;
+        }
+        
+        .slide-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            z-index: 1000;
+        }
+        
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .aws-service {
+            background: #ff9900;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">8</span>
+    </div>
+    
+    <div class="container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>AWS Cost Optimization Made Simple</h1>
+            <div style="text-align: center; margin-top: 50px;">
+                <h2>Stop Wasting Money on Cloud - Start Saving Today!</h2>
+                <div style="margin-top: 40px; font-size: 1.2em;">
+                    <p><strong>What You'll Learn Today:</strong></p>
+                    <ul style="text-align: left; display: inline-block; margin-top: 20px;">
+                        <li>Why most companies waste 40-60% of their cloud budget</li>
+                        <li>Simple strategies to cut costs by 50-70% without affecting performance</li>
+                        <li>How to make AI/ML workloads 90% cheaper</li>
+                        <li>Practical steps you can implement this week</li>
+                        <li>Real cost examples and savings calculations</li>
+                    </ul>
+                </div>
+                <div class="highlight" style="margin-top: 40px;">
+                    <strong>Goal:</strong> By the end of this session, you'll have a clear action plan to reduce your AWS costs by 25-50% within 30 days.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: The Cost Problem -->
+        <div class="slide">
+            <h1>The AWS Cost Problem: Why Everyone Overspends</h1>
+            
+            <h2>💸 The Shocking Reality</h2>
+            <div class="strategy-card">
+                <h3>Most Companies Waste 40-60% of Their Cloud Budget</h3>
+                <p><strong>Common scenarios:</strong></p>
+                <ul>
+                    <li><strong>Oversized servers:</strong> Using $500/month server for $50/month workload</li>
+                    <li><strong>Always-on development:</strong> Paying $2,000/month for servers used only 40 hours/week</li>
+                    <li><strong>Expensive AI training:</strong> Paying $240 for what could cost $24</li>
+                    <li><strong>No cost visibility:</strong> Teams don't know what they're spending</li>
+                    <li><strong>No accountability:</strong> Nobody owns the cloud bill</li>
+                </ul>
+            </div>
+            
+            <h2>🎯 What is FinOps? (Financial Operations)</h2>
+            <div class="strategy-card">
+                <h3>📊 INFORM: Make Costs Visible</h3>
+                <p><strong>The problem:</strong> You can't optimize what you can't see</p>
+                <p><strong>The solution:</strong></p>
+                <ul>
+                    <li><strong>Real-time dashboards:</strong> See current spending vs budget daily</li>
+                    <li><strong>Cost per feature:</strong> Know what each app feature costs</li>
+                    <li><strong>Team accountability:</strong> Each team sees their own costs</li>
+                    <li><strong>Trend analysis:</strong> Spot cost spikes before they become problems</li>
+                </ul>
+                <p><strong>Impact:</strong> Teams make informed decisions instead of guessing</p>
+            </div>
+            
+            <div class="strategy-card">
+                <h3>⚡ OPTIMIZE: Reduce Waste</h3>
+                <p><strong>The problem:</strong> Resources are over-provisioned and underutilized</p>
+                <p><strong>The solution:</strong></p>
+                <ul>
+                    <li><strong>Right-sizing:</strong> Match server size to actual usage (saves 20-40%)</li>
+                    <li><strong>Smart purchasing:</strong> Buy capacity in advance for 40-75% discounts</li>
+                    <li><strong>Automation:</strong> Scale resources up and down based on demand</li>
+                    <li><strong>Caching:</strong> Avoid expensive repeated calculations</li>
+                </ul>
+            </div>
+            
+            <div class="strategy-card">
+                <h3>🏛️ OPERATE: Build Cost-Conscious Culture</h3>
+                <p><strong>The problem:</strong> No one owns cloud costs, leading to waste</p>
+                <p><strong>The solution:</strong></p>
+                <ul>
+                    <li><strong>Cost ownership:</strong> Each team owns their cloud budget</li>
+                    <li><strong>Approval gates:</strong> Expensive resources need approval</li>
+                    <li><strong>Regular reviews:</strong> Monthly cost optimization meetings</li>
+                    <li><strong>Incentives:</strong> Reward teams for cost optimization</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🚀 Quick Win:</strong> Start with basic cost tagging this week. Tag every resource with Project, Environment, and Owner. This alone gives you 80% cost visibility.
+            </div>
+        </div>
+
+        <!-- Slide 3: Compute Optimization -->
+        <div class="slide">
+            <h1>Compute Optimization: Stop Burning Money on Servers</h1>
+            
+            <h2>💸 The Problem: Most Companies Waste 60% of Server Costs</h2>
+            <p><strong>Common scenario:</strong> Launch a $100/month server, use 20% of its capacity, pay full price 24/7. That's $80/month wasted!</p>
+            
+            <h2>🔧 Solution 1: Right-Sizing - Use the Correct Server Size</h2>
+            <div class="strategy-card">
+                <h3>📏 What is Right-Sizing?</h3>
+                <p><strong>Simple definition:</strong> Using a server that matches your actual needs, not your fears.</p>
+                
+                <p><strong>The problem:</strong> Developers think "bigger is safer" and choose oversized servers:</p>
+                <ul>
+                    <li>Launch m5.2xlarge (8 CPUs, $280/month) for a simple website</li>
+                    <li>Actually need m5.large (2 CPUs, $70/month)</li>
+                    <li>Result: Waste $210/month (75% waste!)</li>
+                </ul>
+                
+                <p><strong>How to right-size:</strong></p>
+                <ol>
+                    <li><strong>Monitor for 2 weeks:</strong> Check CPU usage in CloudWatch</li>
+                    <li><strong>Look for patterns:</strong> If CPU stays under 30%, you can downsize</li>
+                    <li><strong>Test smaller size:</strong> Try the next smaller instance type</li>
+                    <li><strong>Monitor performance:</strong> Make sure app still works well</li>
+                </ol>
+                
+                <div class="code-block">
+Real Example:
+Current: m5.xlarge (4 CPUs, $140/month) - CPU usage: 15%
+Right-sized: m5.large (2 CPUs, $70/month) - CPU usage: 30%
+Monthly Savings: $70 (50% reduction)
+                </div>
+            </div>
+            
+            <h2>🎫 Solution 2: Reserved Instances - Pay Upfront, Save Big</h2>
+            <div class="strategy-card">
+                <h3>💰 What are Reserved Instances?</h3>
+                <p><strong>Think of it like a gym membership:</strong> Pay upfront for a year, get huge discount vs daily rates.</p>
+                
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li><strong>On-Demand:</strong> Pay hourly, like staying in a hotel ($100/night)</li>
+                    <li><strong>Reserved Instance:</strong> Pay upfront for a year, like apartment lease ($30/night)</li>
+                </ul>
+                
+                <p><strong>When to use Reserved Instances:</strong></p>
+                <ul>
+                    <li>✅ Database servers (run 24/7)</li>
+                    <li>✅ Web servers (always needed)</li>
+                    <li>✅ Monitoring systems (never turn off)</li>
+                    <li>❌ Development servers (turn off at night)</li>
+                    <li>❌ Batch processing (runs occasionally)</li>
+                </ul>
+                
+                <div class="code-block">
+Real Cost Comparison - m5.large server running 24/7:
+- On-Demand: $0.096/hour × 8760 hours = $841/year
+- 1-Year Reserved: $0.057/hour × 8760 hours = $499/year
+- Savings: $342/year (41% cheaper)
+- 3-Year Reserved: $0.034/hour = $298/year (65% cheaper)
+                </div>
+            </div>
+            
+            <h2>⚡ Solution 3: Spot Instances - Use Leftover Capacity</h2>
+            <div class="strategy-card">
+                <h3>🏪 What are Spot Instances?</h3>
+                <p><strong>Think like buying day-old bread:</strong> AWS has leftover servers, sells them 70-90% cheaper, but can take them back anytime.</p>
+                
+                <p><strong>Perfect for jobs that can handle interruptions:</strong></p>
+                <ul>
+                    <li>✅ Machine learning training (save progress, resume later)</li>
+                    <li>✅ Data processing (batch jobs)</li>
+                    <li>✅ Testing environments (interruption doesn't matter)</li>
+                    <li>❌ Live websites (users affected by interruption)</li>
+                    <li>❌ Databases (data loss risk)</li>
+                </ul>
+                
+                <div class="code-block">
+Real Example - ML Training Job:
+- On-Demand m5.2xlarge: $0.384/hour × 10 hours = $3.84
+- Spot m5.2xlarge: $0.077/hour × 10 hours = $0.77
+- Savings: $3.07 (80% cheaper!)
+                </div>
+            </div>
+            
+            <h2>⏰ Solution 4: Instance Scheduling - Turn Off What You Don't Need</h2>
+            <div class="strategy-card">
+                <h3>🕐 What is Instance Scheduling?</h3>
+                <p><strong>Simple idea:</strong> Turn off servers when nobody uses them, like turning off lights when leaving.</p>
+                
+                <p><strong>Perfect for:</strong></p>
+                <ul>
+                    <li><strong>Development servers:</strong> Turn off nights and weekends (save 70%)</li>
+                    <li><strong>Testing environments:</strong> Only run during business hours</li>
+                    <li><strong>Training environments:</strong> Turn off when classes aren't running</li>
+                </ul>
+                
+                <div class="code-block">
+Savings Calculation:
+Development server running 24/7: $100/month
+Same server running only business hours (40 hours/week vs 168 hours/week):
+Savings: 76% = $76/month saved per server
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Your Action Plan - Start This Week:</strong>
+                <ol>
+                    <li><strong>Day 1:</strong> Check your biggest servers' CPU usage in CloudWatch</li>
+                    <li><strong>Day 2:</strong> Right-size servers using less than 30% CPU</li>
+                    <li><strong>Day 3:</strong> Set up scheduling for dev/test servers</li>
+                    <li><strong>Week 2:</strong> Buy Reserved Instances for 24/7 servers</li>
+                </ol>
+                <p><strong>Expected Savings:</strong> 40-60% reduction in compute costs within 30 days</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: ML Cost Optimization -->
+        <div class="slide">
+            <h1>Machine Learning Costs: Stop Burning Money on AI</h1>
+            
+            <h2>💸 Why ML is So Expensive</h2>
+            <p><strong>The problem:</strong> AI needs powerful computers called GPUs. One GPU server costs $24/hour = $17,520/month. Most companies leave these running 24/7 even when not training!</p>
+            
+            <div class="strategy-card">
+                <h3>🔥 Common Expensive Mistakes:</h3>
+                <ul>
+                    <li><strong>Leaving GPU servers running all night:</strong> Like leaving your car engine running in the driveway</li>
+                    <li><strong>Using expensive GPUs for simple tasks:</strong> Like using a Ferrari to deliver pizza</li>
+                    <li><strong>Each AI model gets its own server:</strong> 5 models = 5 expensive servers = $5,000/month</li>
+                    <li><strong>Running same predictions repeatedly:</strong> Not saving results</li>
+                </ul>
+            </div>
+            
+            <h2>💡 Solution 1: Use Cheap "Leftover" Servers (Spot Training)</h2>
+            <div class="strategy-card">
+                <h3>⚡ What is Spot Training?</h3>
+                <p><strong>Simple explanation:</strong> AWS has leftover GPU servers they sell at 90% discount. Catch? They can take them back anytime.</p>
+                
+                <p><strong>Why this works for AI training:</strong></p>
+                <ul>
+                    <li>AI training can be paused and resumed (like saving a video game)</li>
+                    <li>Save progress every 10 minutes</li>
+                    <li>If server gets taken, continue from where you left off</li>
+                    <li>Takes longer, but costs 90% less</li>
+                </ul>
+                
+                <div class="code-block">
+Real Example - Training an AI model:
+- Expensive way: $24/hour × 10 hours = $240
+- Cheap way (Spot): $2.40/hour × 12 hours = $28.80
+- You save: $211 (88% savings!)
+                </div>
+            </div>
+            
+            <h2>🏠 Solution 2: Share Servers Between Models</h2>
+            <div class="strategy-card">
+                <h3>🤝 What are Multi-Model Endpoints?</h3>
+                <p><strong>Old way:</strong> 5 AI models = 5 servers = $1,000/month</p>
+                <p><strong>New way:</strong> 5 AI models = 1 shared server = $300/month</p>
+                
+                <p><strong>How it works:</strong> Put multiple AI models on one server (like having multiple apps on your phone)</p>
+                <p><strong>Perfect for:</strong> Small models that aren't used constantly</p>
+            </div>
+            
+            <h2>🚀 Solution 3: Pay Only When Someone Uses Your AI</h2>
+            <div class="strategy-card">
+                <h3>💡 What is Serverless AI?</h3>
+                <p><strong>Old way:</strong> Server runs 24/7 = $200/month (even if only used 1 hour/day)</p>
+                <p><strong>New way:</strong> Server only runs when someone makes request = Pay only for usage</p>
+                
+                <div class="code-block">
+Cost Comparison:
+- Always-on server: $200/month
+- Serverless (100 requests/month): $5/month
+- Savings: $195/month (97% cheaper!)
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Start This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Switch research AI training to Spot instances (save 90%)</li>
+                    <li><strong>Tuesday:</strong> Combine small models into shared servers (save 60%)</li>
+                    <li><strong>Wednesday:</strong> Use serverless for low-traffic models (save 80%)</li>
+                </ol>
+                <p><strong>Expected Result:</strong> Cut AI costs by 50-70% in one week!</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Caching -->
+        <div class="slide">
+            <h1>Caching: Make Everything Faster and Cheaper</h1>
+            
+            <h2>🤔 What is Caching?</h2>
+            <p><strong>Simple explanation:</strong> Caching is like keeping frequently used items in your pocket instead of walking to storage room every time.</p>
+            
+            <div class="strategy-card">
+                <h3>💰 The Money Math:</h3>
+                <ul>
+                    <li><strong>Database query:</strong> $0.01 per request (slow, expensive)</li>
+                    <li><strong>Cache lookup:</strong> $0.0001 per request (fast, cheap)</li>
+                    <li><strong>With 1 million requests:</strong> Save $9,999 per month!</li>
+                    <li><strong>Bonus:</strong> Users get results 10x faster</li>
+                </ul>
+            </div>
+            
+            <h2>🧠 Memory Caching: Keep Popular Stuff Ready</h2>
+            <div class="strategy-card">
+                <h3>💾 What is Memory Caching (Redis)?</h3>
+                <p><strong>Think of it like:</strong> Convenience store next to your house vs driving to the mall</p>
+                
+                <p><strong>What to cache:</strong></p>
+                <ul>
+                    <li><strong>Database results:</strong> Popular product lists, user profiles</li>
+                    <li><strong>API responses:</strong> Weather data, stock prices</li>
+                    <li><strong>Calculated results:</strong> Complex math, report data</li>
+                    <li><strong>User sessions:</strong> Shopping carts, login status</li>
+                </ul>
+                
+                <div class="code-block">
+Real Example - E-commerce Product List:
+- Without cache: Database query takes 2 seconds, costs $0.01
+- With cache: Memory lookup takes 0.1 seconds, costs $0.0001
+- Result: 20x faster, 100x cheaper!
+                </div>
+            </div>
+            
+            <h2>🌐 CDN: Bring Content Closer to Users</h2>
+            <div class="strategy-card">
+                <h3>🚀 What is CDN (CloudFront)?</h3>
+                <p><strong>Think like:</strong> Having pizza shops in every neighborhood instead of one central kitchen</p>
+                
+                <p><strong>How it saves money:</strong></p>
+                <ul>
+                    <li><strong>Your server in Virginia:</strong> Serves user in Tokyo (slow, expensive)</li>
+                    <li><strong>CDN edge in Tokyo:</strong> Serves same user locally (fast, cheap)</li>
+                    <li><strong>90% fewer requests</strong> hit your expensive servers</li>
+                </ul>
+                
+                <div class="code-block">
+Cost Comparison - Serving 1TB of images:
+- Direct from your server: $90/month + server load
+- Through CloudFront CDN: $85/month + 90% less server load
+- Plus: Users get images 5x faster worldwide
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Caching This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Set up Redis for expensive database queries (90% cost reduction)</li>
+                    <li><strong>Tuesday:</strong> Enable CloudFront for images and files (40% bandwidth savings)</li>
+                    <li><strong>Wednesday:</strong> Cache AI predictions for 1 hour (80% AI cost reduction)</li>
+                </ol>
+                <p><strong>Expected Result:</strong> 60-80% reduction in database costs, 5-10x faster responses</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Storage Optimization -->
+        <div class="slide">
+            <h1>Storage Optimization: Stop Paying for Unused Data</h1>
+            
+            <h2>💾 The Storage Problem</h2>
+            <p><strong>Common issue:</strong> Companies store everything in expensive "hot" storage, even data they never access.</p>
+            
+            <div class="strategy-card">
+                <h3>🗄️ What is S3 Intelligent Tiering?</h3>
+                <p><strong>Think like:</strong> Automatic closet organizer that moves rarely used clothes to cheaper storage</p>
+                
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li><strong>Frequently accessed data:</strong> Stays in fast, expensive storage</li>
+                    <li><strong>Rarely accessed data:</strong> Automatically moves to cheaper storage</li>
+                    <li><strong>Very old data:</strong> Moves to archive storage (90% cheaper)</li>
+                    <li><strong>No manual work:</strong> AWS does it automatically</li>
+                </ul>
+                
+                <div class="code-block">
+Storage Cost Comparison (per TB per month):
+- Standard storage: $23/month
+- Infrequent Access: $12.50/month (46% cheaper)
+- Archive storage: $1/month (96% cheaper)
+- Deep Archive: $0.99/month (99% cheaper)
+                </div>
+            </div>
+            
+            <h2>🧹 Clean Up Unused Storage</h2>
+            <div class="strategy-card">
+                <h3>🗑️ What to Delete:</h3>
+                <ul>
+                    <li><strong>Old snapshots:</strong> Delete backups older than 30 days</li>
+                    <li><strong>Unused volumes:</strong> Storage not attached to any server</li>
+                    <li><strong>Log files:</strong> Keep only last 90 days of logs</li>
+                    <li><strong>Test data:</strong> Delete development/testing datasets</li>
+                </ul>
+                
+                <p><strong>Typical savings:</strong> 20-40% reduction in storage costs</p>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Storage Cleanup This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Enable S3 Intelligent Tiering on all buckets</li>
+                    <li><strong>Tuesday:</strong> Delete snapshots older than 30 days</li>
+                    <li><strong>Wednesday:</strong> Find and delete unused EBS volumes</li>
+                </ol>
+                <p><strong>Expected Savings:</strong> 30-50% reduction in storage costs</p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Auto-scaling -->
+        <div class="slide">
+            <h1>Auto-scaling: Pay Only for What You Need</h1>
+            
+            <h2>📈 The Traffic Problem</h2>
+            <p><strong>Common issue:</strong> You provision servers for peak traffic, but traffic varies throughout the day.</p>
+            
+            <div class="strategy-card">
+                <h3>⚖️ What is Auto-scaling?</h3>
+                <p><strong>Think like:</strong> Automatic thermostat that adjusts heating based on temperature</p>
+                
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li><strong>Low traffic:</strong> Use fewer, cheaper servers</li>
+                    <li><strong>High traffic:</strong> Automatically add more servers</li>
+                    <li><strong>Traffic drops:</strong> Remove extra servers to save money</li>
+                    <li><strong>Always right-sized:</strong> Never pay for unused capacity</li>
+                </ul>
+                
+                <div class="code-block">
+Example - E-commerce Website:
+- Fixed capacity: 10 servers × $100 = $1,000/month (always)
+- Auto-scaling: Average 4 servers × $100 = $400/month
+- Savings: $600/month (60% reduction)
+                </div>
+            </div>
+            
+            <h2>🎯 Smart Scaling Strategies</h2>
+            <div class="strategy-card">
+                <h3>📊 When to Scale Up/Down:</h3>
+                <ul>
+                    <li><strong>Scale up when:</strong> CPU usage > 70% for 5 minutes</li>
+                    <li><strong>Scale down when:</strong> CPU usage < 30% for 10 minutes</li>
+                    <li><strong>Predictive scaling:</strong> Scale up before expected traffic (lunch time, Black Friday)</li>
+                    <li><strong>Schedule scaling:</strong> More servers during business hours, fewer at night</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Auto-scaling Setup This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Set up basic auto-scaling for web servers</li>
+                    <li><strong>Tuesday:</strong> Configure scaling policies (CPU thresholds)</li>
+                    <li><strong>Wednesday:</strong> Test scaling during low-traffic periods</li>
+                </ol>
+                <p><strong>Expected Savings:</strong> 40-60% reduction in compute costs</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: Action Plan -->
+        <div class="slide">
+            <h1>Your 30-Day Cost Optimization Action Plan</h1>
+            
+            <h2>🚀 Week 1: Quick Wins (Expected: 20-30% savings)</h2>
+            <div class="strategy-card">
+                <h3>Day 1-2: Visibility & Right-sizing</h3>
+                <ul>
+                    <li>Enable AWS Cost Explorer and set up basic budgets</li>
+                    <li>Tag all resources with Project, Environment, Owner</li>
+                    <li>Identify oversized instances (CPU < 30%)</li>
+                    <li>Right-size 3-5 biggest instances</li>
+                </ul>
+                
+                <h3>Day 3-4: Cleanup & Scheduling</h3>
+                <ul>
+                    <li>Delete unused EBS volumes and old snapshots</li>
+                    <li>Set up instance scheduling for dev/test environments</li>
+                    <li>Enable S3 Intelligent Tiering</li>
+                </ul>
+                
+                <h3>Day 5-7: Caching & CDN</h3>
+                <ul>
+                    <li>Set up Redis caching for expensive database queries</li>
+                    <li>Enable CloudFront for static assets</li>
+                    <li>Cache AI predictions if applicable</li>
+                </ul>
+            </div>
+            
+            <h2>⚡ Week 2: Strategic Optimizations (Expected: 15-25% additional savings)</h2>
+            <div class="strategy-card">
+                <ul>
+                    <li>Purchase Reserved Instances for 24/7 workloads</li>
+                    <li>Implement Spot instances for ML training and batch jobs</li>
+                    <li>Set up auto-scaling for variable workloads</li>
+                    <li>Consolidate small AI models into multi-model endpoints</li>
+                </ul>
+            </div>
+            
+            <h2>🎯 Week 3-4: Advanced & Monitoring (Expected: 5-15% additional savings)</h2>
+            <div class="strategy-card">
+                <ul>
+                    <li>Implement serverless inference for low-traffic models</li>
+                    <li>Set up cost anomaly detection and alerts</li>
+                    <li>Create team cost dashboards and accountability</li>
+                    <li>Establish monthly cost review meetings</li>
+                </ul>
+            </div>
+            
+            <h2>📊 Expected Results After 30 Days</h2>
+            <div class="strategy-card">
+                <h3>💰 Cost Savings:</h3>
+                <ul>
+                    <li><strong>Compute:</strong> 40-60% reduction through right-sizing and Reserved Instances</li>
+                    <li><strong>Storage:</strong> 30-50% reduction through cleanup and tiering</li>
+                    <li><strong>ML/AI:</strong> 50-70% reduction through Spot training and optimization</li>
+                    <li><strong>Overall:</strong> 35-55% total cost reduction</li>
+                </ul>
+                
+                <h3>🚀 Performance Improvements:</h3>
+                <ul>
+                    <li><strong>Response times:</strong> 5-10x faster through caching</li>
+                    <li><strong>Reliability:</strong> Better through auto-scaling</li>
+                    <li><strong>Visibility:</strong> 95% cost attribution through tagging</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Success Metrics to Track:</strong>
+                <ul>
+                    <li><strong>Monthly cost trend:</strong> Should decrease 10-15% each month</li>
+                    <li><strong>Cost per transaction:</strong> Should improve by 30-50%</li>
+                    <li><strong>Resource utilization:</strong> Target 70-80% average</li>
+                    <li><strong>Team engagement:</strong> All teams should know their monthly costs</li>
+                </ul>
+                
+                <p><strong>Remember:</strong> Cost optimization is ongoing. Set up monthly reviews to maintain savings and find new opportunities!</p>
+            </div>
+        </div>
+        
+        <!-- Slide 9: Unit Economics & Cost KPIs -->
+        <div class="slide">
+            <h1>Unit Economics: Measure What Matters</h1>
+            
+            <h2>📊 Why Unit Economics Matter</h2>
+            <p><strong>The problem:</strong> Teams track latency and availability but ignore cost per transaction. You can't optimize what you don't measure!</p>
+            
+            <div class="strategy-card">
+                <h3>🎯 Define Cost KPIs Per Product/Workload</h3>
+                <p><strong>Make these first-class metrics alongside latency and availability:</strong></p>
+                <ul>
+                    <li><strong>ML Inference:</strong> $/1000 inferences, $/1000 tokens processed</li>
+                    <li><strong>ML Training:</strong> $/training hour, $/epoch, $/model version</li>
+                    <li><strong>Data Processing:</strong> $/GB processed, $/job execution</li>
+                    <li><strong>Web Services:</strong> $/1000 requests, $/active user/month</li>
+                    <li><strong>Storage:</strong> $/GB served, $/GB stored per tier</li>
+                </ul>
+                
+                <div class="code-block">
+Example Unit Economics Dashboard:
+- Recommendation Engine: $0.05 per 1000 inferences (target: $0.03)
+- Image Classification: $2.50 per training hour (target: $1.80)
+- Data Pipeline: $0.12 per GB processed (target: $0.08)
+- API Gateway: $0.02 per 1000 requests (target: $0.015)
+                </div>
+            </div>
+            
+            <h2>🏷️ Mandatory Cost Allocation Tags</h2>
+            <div class="strategy-card">
+                <h3>📋 Required Tags for Every Resource:</h3>
+                <ul>
+                    <li><strong>owner:</strong> team-ml, team-backend, team-data</li>
+                    <li><strong>env:</strong> prod, staging, dev, test</li>
+                    <li><strong>product:</strong> recommendation-engine, fraud-detection, user-analytics</li>
+                    <li><strong>model_name:</strong> resnet-v2, bert-large, custom-nlp (for ML resources)</li>
+                    <li><strong>stage:</strong> training, inference, preprocessing, evaluation</li>
+                    <li><strong>cost_center:</strong> engineering, research, operations</li>
+                </ul>
+                
+                <p><strong>Cost Categories for Management Views:</strong></p>
+                <ul>
+                    <li><strong>Business Unit:</strong> Roll up teams into departments</li>
+                    <li><strong>Tier:</strong> Production vs Non-Production</li>
+                    <li><strong>Platform:</strong> ML Platform, Data Platform, Web Platform</li>
+                </ul>
+            </div>
+            
+            <h2>🔄 FinOps Loop Implementation</h2>
+            <div class="strategy-card">
+                <h3>📈 INFORM → OPTIMIZE → OPERATE</h3>
+                <p><strong>Inform:</strong></p>
+                <ul>
+                    <li>Showback/chargeback dashboards per team</li>
+                    <li>Real-time cost alerts and anomaly detection</li>
+                    <li>Unit cost trends and benchmarking</li>
+                </ul>
+                
+                <p><strong>Optimize:</strong></p>
+                <ul>
+                    <li>Weekly cost optimization reviews in sprint rituals</li>
+                    <li>Automated rightsizing recommendations</li>
+                    <li>Continuous improvement of unit economics</li>
+                </ul>
+                
+                <p><strong>Operate:</strong></p>
+                <ul>
+                    <li>Budget alerts with "stop-the-bleed" runbooks</li>
+                    <li>"Paved road" patterns for new workloads</li>
+                    <li>Cost-conscious architecture reviews</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 This Week's Actions:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Define 3-5 key unit cost metrics for your main products</li>
+                    <li><strong>Tuesday:</strong> Implement mandatory tagging policy in your IaC</li>
+                    <li><strong>Wednesday:</strong> Set up Cost Categories in AWS Billing Console</li>
+                    <li><strong>Thursday:</strong> Create team cost dashboards with unit metrics</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 10: Guardrails & Cost Protection -->
+        <div class="slide">
+            <h1>Guardrails: Prevent Cost Surprises</h1>
+            
+            <h2>🚨 Budget Alerts & Anomaly Detection</h2>
+            <div class="strategy-card">
+                <h3>💰 Smart Budget Configuration</h3>
+                <p><strong>Set up multi-level alerts:</strong></p>
+                <ul>
+                    <li><strong>50% of budget:</strong> Informational alert to team Slack</li>
+                    <li><strong>80% of budget:</strong> Warning alert to team + manager</li>
+                    <li><strong>100% of budget:</strong> Critical alert + automatic actions</li>
+                    <li><strong>120% of budget:</strong> Emergency escalation to leadership</li>
+                </ul>
+                
+                <p><strong>"Stop-the-Bleed" Runbooks:</strong></p>
+                <ul>
+                    <li><strong>Disable auto-scaling:</strong> Prevent runaway instance launches</li>
+                    <li><strong>Pause training jobs:</strong> Stop expensive ML workloads</li>
+                    <li><strong>Switch to throttled tiers:</strong> Reduce API call rates</li>
+                    <li><strong>Scale down to minimum:</strong> Keep only essential services running</li>
+                </ul>
+                
+                <div class="code-block">
+Example Slack Alert:
+🚨 COST ALERT: ML Team
+Budget: $5,000/month | Current: $4,200 (84%)
+Top Spenders:
+- SageMaker Training: $2,100 (50%)
+- EC2 Instances: $1,200 (29%)
+- S3 Storage: $900 (21%)
+
+Action Required: Review training job queue
+                </div>
+            </div>
+            
+            <h2>🛡️ Service Control Policies (SCPs) & Quotas</h2>
+            <div class="strategy-card">
+                <h3>🚫 Prevent Expensive Mistakes</h3>
+                <p><strong>Block disallowed regions/instances:</strong></p>
+                <ul>
+                    <li><strong>Region restrictions:</strong> Only allow us-east-1, us-west-2 (avoid expensive regions)</li>
+                    <li><strong>Instance family limits:</strong> Block x1e, z1d unless approved</li>
+                    <li><strong>GPU quotas:</strong> Limit p4d instances to prevent accidental launches</li>
+                    <li><strong>Storage limits:</strong> Prevent provisioned IOPS without approval</li>
+                </ul>
+                
+                <p><strong>Default VPC Endpoints:</strong></p>
+                <ul>
+                    <li><strong>S3 Gateway Endpoint:</strong> Avoid NAT Gateway charges for S3 traffic</li>
+                    <li><strong>DynamoDB Gateway Endpoint:</strong> Free internal traffic to DynamoDB</li>
+                    <li><strong>PrivateLink Endpoints:</strong> For other AWS services to avoid internet egress</li>
+                </ul>
+                
+                <div class="code-block">
+Cost Impact of VPC Endpoints:
+Without S3 Endpoint: 100GB S3 traffic via NAT = $4.50
+With S3 Endpoint: 100GB S3 traffic = $0.00
+Monthly Savings: $4.50 per 100GB (scales with usage)
+                </div>
+            </div>
+            
+            <h2>📊 Cost Anomaly Detection Setup</h2>
+            <div class="strategy-card">
+                <h3>🔍 Intelligent Cost Monitoring</h3>
+                <p><strong>Configure anomaly detection per:</strong></p>
+                <ul>
+                    <li><strong>Business Unit:</strong> Detect unusual spending patterns by team</li>
+                    <li><strong>Product:</strong> Monitor each application separately</li>
+                    <li><strong>Service:</strong> Track EC2, SageMaker, S3 independently</li>
+                    <li><strong>Environment:</strong> Separate prod vs dev anomaly thresholds</li>
+                </ul>
+                
+                <p><strong>Alert thresholds:</strong></p>
+                <ul>
+                    <li><strong>Production:</strong> Alert on 20% deviation from normal</li>
+                    <li><strong>Development:</strong> Alert on 50% deviation (more variable)</li>
+                    <li><strong>ML Training:</strong> Alert on 100% deviation (expected spikes)</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Guardrails Setup This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Set up budget alerts for top 5 cost centers</li>
+                    <li><strong>Tuesday:</strong> Enable Cost Anomaly Detection per business unit</li>
+                    <li><strong>Wednesday:</strong> Create SCPs to block expensive regions/instances</li>
+                    <li><strong>Thursday:</strong> Deploy VPC endpoints for S3 and DynamoDB</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 11: AWS Billing Data Analysis -->
+        <div class="slide">
+            <h1>AWS Billing Analysis: Find Hidden Opportunities</h1>
+            
+            <h2>📋 Enable Cost & Usage Report (CUR)</h2>
+            <div class="strategy-card">
+                <h3>🔍 What is CUR?</h3>
+                <p><strong>Think of it like:</strong> Detailed phone bill showing every call, text, and data usage</p>
+                
+                <p><strong>CUR gives you:</strong></p>
+                <ul>
+                    <li><strong>Hourly usage data:</strong> See exactly when costs spike</li>
+                    <li><strong>Resource-level details:</strong> Cost per EC2 instance, S3 bucket, etc.</li>
+                    <li><strong>Tag information:</strong> Filter costs by team, project, environment</li>
+                    <li><strong>Pricing details:</strong> On-demand vs Reserved vs Spot breakdown</li>
+                </ul>
+                
+                <p><strong>Setup steps:</strong></p>
+                <ol>
+                    <li>Enable CUR in AWS Billing Console</li>
+                    <li>Configure delivery to S3 bucket</li>
+                    <li>Enable Athena integration for SQL queries</li>
+                    <li>Wait 24 hours for first report</li>
+                </ol>
+            </div>
+            
+            <h2>📊 Powerful SQL Queries for Cost Analysis</h2>
+            <div class="strategy-card">
+                <h3>💰 Monthly Cost by Product & Environment</h3>
+                <div class="code-block">
+SELECT bill_billing_period_start_date AS month,
+       resource_tags_user_product AS product,
+       resource_tags_user_env AS environment,
+       SUM(COALESCE(amortized_cost, unblended_cost)) AS cost_usd
+FROM cost_and_usage_data
+WHERE line_item_usage_start_date >= date_trunc('month', current_date - interval '6' month)
+GROUP BY 1,2,3
+ORDER BY 1,4 DESC;
+                </div>
+                
+                <h3>🤖 SageMaker Training vs Inference Costs</h3>
+                <div class="code-block">
+SELECT product_product_name,
+       CASE WHEN line_item_line_item_description ILIKE '%Training%' THEN 'Training'
+            WHEN line_item_line_item_description ILIKE '%Inference%' THEN 'Inference'
+            ELSE 'Other' END AS sagemaker_stage,
+       SUM(COALESCE(amortized_cost, unblended_cost)) AS cost_usd
+FROM cost_and_usage_data
+WHERE product_product_name = 'Amazon SageMaker'
+GROUP BY 1,2 ORDER BY 3 DESC;
+                </div>
+                
+                <h3>🌐 Top Data Transfer Costs (Optimize Early!)</h3>
+                <div class="code-block">
+SELECT line_item_usage_type,
+       product_from_location,
+       product_to_location,
+       SUM(line_item_usage_amount) AS gb_transferred,
+       SUM(COALESCE(amortized_cost, unblended_cost)) AS cost_usd
+FROM cost_and_usage_data
+WHERE line_item_usage_type ILIKE '%DataTransfer%'
+  AND line_item_usage_start_date >= current_date - interval '30' day
+GROUP BY 1,2,3
+ORDER BY 5 DESC
+LIMIT 20;
+                </div>
+            </div>
+            
+            <h2>🎯 Built-in AWS Recommendations</h2>
+            <div class="strategy-card">
+                <h3>📈 Cost Explorer Rightsizing</h3>
+                <p><strong>What it analyzes:</strong> Up to 13 months of EC2 usage data</p>
+                <p><strong>What it finds:</strong> Underutilized instances (≤20% CPU/memory)</p>
+                <p><strong>What it suggests:</strong> Downsize or terminate recommendations</p>
+                <p><strong>Export options:</strong> CSV for automation, API for integration</p>
+                
+                <h3>⚙️ AWS Compute Optimizer</h3>
+                <p><strong>Covers:</strong> EC2, EBS volumes, Lambda functions, Auto Scaling Groups</p>
+                <p><strong>Recommendations:</strong></p>
+                <ul>
+                    <li><strong>EC2:</strong> Right instance type based on utilization patterns</li>
+                    <li><strong>EBS:</strong> Volume type optimization (gp2 → gp3)</li>
+                    <li><strong>Lambda:</strong> Memory allocation optimization</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Billing Analysis This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Enable CUR with Athena integration</li>
+                    <li><strong>Tuesday:</strong> Run top 5 SQL queries to find biggest costs</li>
+                    <li><strong>Wednesday:</strong> Export Cost Explorer rightsizing recommendations</li>
+                    <li><strong>Thursday:</strong> Identify top data transfer costs and optimization opportunities</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 12: Advanced ML Cost Tracking -->
+        <div class="slide">
+            <h1>Advanced ML Cost Tracking & Optimization</h1>
+            
+            <h2>🏷️ ML-Specific Tagging Strategy</h2>
+            <div class="strategy-card">
+                <h3>📋 Standardized ML Tags</h3>
+                <p><strong>Required tags for all ML resources:</strong></p>
+                <ul>
+                    <li><strong>model_name:</strong> resnet-v2, bert-large, custom-nlp</li>
+                    <li><strong>model_version:</strong> v1.2.3, 2024-01-15, latest</li>
+                    <li><strong>pipeline_id:</strong> training-pipeline-001, inference-pipeline-prod</li>
+                    <li><strong>team:</strong> ml-research, ml-platform, data-science</li>
+                    <li><strong>env:</strong> research, staging, prod</li>
+                    <li><strong>dataset_id:</strong> imagenet-2024, customer-reviews-v3</li>
+                    <li><strong>experiment_id:</strong> hyperparameter-tuning-001, ablation-study-v2</li>
+                </ul>
+                
+                <div class="code-block">
+Example SageMaker Training Job Tags:
+{
+  "model_name": "fraud-detection-v2",
+  "model_version": "2024-01-15",
+  "team": "ml-platform",
+  "env": "prod",
+  "dataset_id": "transactions-2024-q1",
+  "experiment_id": "hyperparameter-sweep-001",
+  "cost_center": "engineering"
+}
+                </div>
+            </div>
+            
+            <h2>📊 ML Unit Metrics & Cost Calculation</h2>
+            <div class="strategy-card">
+                <h3>📈 Publish Custom Metrics from Jobs/Endpoints</h3>
+                <p><strong>Training metrics to track:</strong></p>
+                <ul>
+                    <li><strong>training_seconds:</strong> Total training duration</li>
+                    <li><strong>epochs_completed:</strong> Number of training epochs</li>
+                    <li><strong>samples_processed:</strong> Training samples per job</li>
+                    <li><strong>gpu_hours_used:</strong> Actual GPU utilization time</li>
+                </ul>
+                
+                <p><strong>Inference metrics to track:</strong></p>
+                <ul>
+                    <li><strong>tokens_in:</strong> Input tokens processed</li>
+                    <li><strong>tokens_out:</strong> Output tokens generated</li>
+                    <li><strong>inferences:</strong> Total prediction requests</li>
+                    <li><strong>batch_items:</strong> Items processed in batch jobs</li>
+                </ul>
+                
+                <div class="code-block">
+Unit Cost Calculations (join metrics with CUR in Athena):
+- $/training hour = total_training_cost / (training_seconds / 3600)
+- $/epoch = total_training_cost / epochs_completed  
+- $/1k tokens = total_inference_cost / (tokens_processed / 1000)
+- $/1k inferences = total_inference_cost / (inferences / 1000)
+- $/GB embeddings = embedding_storage_cost / gb_stored
+                </div>
+            </div>
+            
+            <h2>🎯 ML Right-sizing & Procurement</h2>
+            <div class="strategy-card">
+                <h3>🚀 Training Optimization</h3>
+                <p><strong>SageMaker Spot Training:</strong></p>
+                <ul>
+                    <li><strong>Fault-tolerant workloads:</strong> Use managed Spot training</li>
+                    <li><strong>Checkpointing:</strong> Save model state every 10-15 minutes</li>
+                    <li><strong>Multi-instance types:</strong> Reduce interruption risk</li>
+                    <li><strong>Cost savings:</strong> Up to 90% vs on-demand</li>
+                </ul>
+                
+                <h3>⚡ Inference Optimization</h3>
+                <p><strong>SageMaker Inference Recommender:</strong></p>
+                <ul>
+                    <li><strong>Benchmark instance types:</strong> Test latency vs cost trade-offs</li>
+                    <li><strong>Load testing:</strong> Find optimal instance for your traffic</li>
+                    <li><strong>Cost comparison:</strong> Compare different deployment options</li>
+                </ul>
+                
+                <p><strong>Consider SageMaker Savings Plans:</strong></p>
+                <ul>
+                    <li><strong>Steady usage:</strong> 1-3 year commitments for predictable workloads</li>
+                    <li><strong>Savings:</strong> Up to 64% off on-demand pricing</li>
+                    <li><strong>Flexibility:</strong> Apply to training and inference</li>
+                </ul>
+            </div>
+            
+            <h2>🔧 Choose the Right Silicon</h2>
+            <div class="strategy-card">
+                <h3>💻 AWS-Optimized Chips</h3>
+                <p><strong>Graviton (ARM-based):</strong></p>
+                <ul>
+                    <li><strong>Best for:</strong> CPU-intensive ML workloads</li>
+                    <li><strong>Cost benefit:</strong> Up to 40% better price/performance</li>
+                    <li><strong>Use cases:</strong> Feature engineering, data preprocessing</li>
+                </ul>
+                
+                <p><strong>Inferentia2:</strong></p>
+                <ul>
+                    <li><strong>Best for:</strong> Deep learning inference at scale</li>
+                    <li><strong>Cost benefit:</strong> Up to 50% lower cost per inference</li>
+                    <li><strong>Use cases:</strong> Large language models, computer vision</li>
+                </ul>
+                
+                <p><strong>Trainium:</strong></p>
+                <ul>
+                    <li><strong>Best for:</strong> Large-scale model training</li>
+                    <li><strong>Cost benefit:</strong> Up to 50% lower training costs</li>
+                    <li><strong>Use cases:</strong> Foundation model training, large neural networks</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 ML Cost Tracking This Week:</strong>
+                <ol>
+                    <li><strong>Monday:</strong> Implement standardized ML tagging across all resources</li>
+                    <li><strong>Tuesday:</strong> Set up custom CloudWatch metrics for training/inference</li>
+                    <li><strong>Wednesday:</strong> Run SageMaker Inference Recommender on top models</li>
+                    <li><strong>Thursday:</strong> Calculate unit costs and set optimization targets</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 13: Multi-Layer Caching Architecture -->
+        <div class="slide">
+            <h1>Multi-Layer Caching: The Complete Architecture</h1>
+            
+            <h2>🏗️ Layer 0: Client/CDN Caching</h2>
+            <div class="strategy-card">
+                <h3>🌐 CloudFront Configuration</h3>
+                <p><strong>What to cache at the edge:</strong></p>
+                <ul>
+                    <li><strong>Static assets:</strong> Images, CSS, JavaScript, fonts</li>
+                    <li><strong>Precomputed artifacts:</strong> Model metadata, feature schemas</li>
+                    <li><strong>API responses:</strong> Public data, configuration endpoints</li>
+                    <li><strong>ML model outputs:</strong> Common predictions, embeddings</li>
+                </ul>
+                
+                <p><strong>CloudFront optimization:</strong></p>
+                <ul>
+                    <li><strong>Cache Policies:</strong> Separate policies for static vs dynamic content</li>
+                    <li><strong>Origin Shield:</strong> Additional caching layer for popular content</li>
+                    <li><strong>Pricing Class:</strong> Choose geographic coverage based on user distribution</li>
+                    <li><strong>Compression:</strong> Automatic gzip/brotli compression</li>
+                </ul>
+                
+                <div class="code-block">
+CloudFront Cost Impact:
+- Origin requests reduced by 90%
+- Bandwidth costs 15% lower than direct serving
+- Global latency improved by 60-80%
+- Server load reduced by 85%
+                </div>
+            </div>
+            
+            <h2>🚪 Layer 1: API Gateway Cache</h2>
+            <div class="strategy-card">
+                <h3>⚡ API Gateway Response Caching</h3>
+                <p><strong>Perfect for:</strong></p>
+                <ul>
+                    <li><strong>Idempotent GETs:</strong> Data that doesn't change frequently</li>
+                    <li><strong>Common prompts:</strong> Frequently used AI prompts and parameters</li>
+                    <li><strong>Configuration data:</strong> Model versions, feature flags</li>
+                    <li><strong>Reference data:</strong> Lookup tables, metadata</li>
+                </ul>
+                
+                <p><strong>Cache key strategy:</strong></p>
+                <ul>
+                    <li><strong>Include model version:</strong> Invalidate when models update</li>
+                    <li><strong>Include safety flags:</strong> Different cache for different safety levels</li>
+                    <li><strong>Include user tier:</strong> Different responses for different user types</li>
+                </ul>
+                
+                <div class="code-block">
+API Gateway Cache Configuration:
+- Cache size: 0.5GB to 237GB (choose based on traffic)
+- TTL: 300 seconds for dynamic data, 3600 for static
+- Cache key: Include query parameters and headers
+- Cost: $0.02 per GB-hour (much cheaper than compute)
+                </div>
+            </div>
+            
+            <h2>🧠 Layer 2: Application Cache (Redis/Valkey)</h2>
+            <div class="strategy-card">
+                <h3>💾 ElastiCache for Hot Data</h3>
+                <p><strong>What to store in Redis:</strong></p>
+                <ul>
+                    <li><strong>Prompt templates:</strong> Reusable AI prompt structures</li>
+                    <li><strong>Embedding vectors:</strong> Precomputed user/item embeddings</li>
+                    <li><strong>RAG chunks:</strong> Frequently accessed knowledge base chunks</li>
+                    <li><strong>Tokenizer outputs:</strong> Preprocessed text tokens</li>
+                    <li><strong>Compiled model artifacts:</strong> Optimized model files</li>
+                    <li><strong>Post-processing results:</strong> Formatted model outputs</li>
+                </ul>
+                
+                <p><strong>Redis optimization:</strong></p>
+                <ul>
+                    <li><strong>TTL strategy:</strong> Short TTL for real-time data, long for static</li>
+                    <li><strong>Eviction policy:</strong> allkeys-lru for general use, volatile-ttl for time-sensitive</li>
+                    <li><strong>Cache stampede protection:</strong> Single-flight locks for expensive operations</li>
+                    <li><strong>Cluster mode:</strong> Distribute load across multiple nodes</li>
+                </ul>
+            </div>
+            
+            <h2>🤖 Layer 3: Model-Aware Caches</h2>
+            <div class="strategy-card">
+                <h3>🔑 Content-Addressable Response Cache</h3>
+                <p><strong>Cache key formula:</strong></p>
+                <div class="code-block">
+cache_key = hash(model_id + model_version + parameters + input_digest)
+                </div>
+                
+                <p><strong>Advanced caching strategies:</strong></p>
+                <ul>
+                    <li><strong>Bedrock Prompt Caching:</strong> Cache repeated prompt prefixes for supported models</li>
+                    <li><strong>SageMaker MME Cache:</strong> Load-on-first-use for multi-model endpoints</li>
+                    <li><strong>Semantic similarity:</strong> Return cached results for similar inputs</li>
+                    <li><strong>Batch precomputation:</strong> Pre-cache common request patterns</li>
+                </ul>
+                
+                <p><strong>Cache invalidation:</strong></p>
+                <ul>
+                    <li><strong>Model updates:</strong> Invalidate all caches when model version changes</li>
+                    <li><strong>Time-based:</strong> Refresh predictions periodically</li>
+                    <li><strong>Event-driven:</strong> Invalidate when underlying data changes</li>
+                </ul>
+            </div>
+            
+            <h2>🎯 Caching Design Best Practices</h2>
+            <div class="strategy-card">
+                <h3>⚙️ Implementation Tips</h3>
+                <ul>
+                    <li><strong>Pin ultra-hot keys:</strong> Never evict most critical data</li>
+                    <li><strong>Tiered TTLs:</strong> Different expiration times for different data types</li>
+                    <li><strong>Circuit breakers:</strong> Graceful fallback when cache misses spike</li>
+                    <li><strong>Monitoring:</strong> Track cache hit rates and effective $/request</li>
+                </ul>
+                
+                <div class="code-block">
+Cache ROI Calculation:
+Without Cache: 1M requests × $0.01 = $10,000/month
+With Cache (90% hit rate): 
+- 900K cache hits × $0.0001 = $90
+- 100K cache misses × $0.01 = $1,000  
+- Cache infrastructure = $200
+Total: $1,290/month (87% savings)
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Multi-Layer Cache Implementation:</strong>
+                <ol>
+                    <li><strong>Week 1:</strong> Deploy CloudFront for static assets and API responses</li>
+                    <li><strong>Week 2:</strong> Enable API Gateway caching for read-heavy endpoints</li>
+                    <li><strong>Week 3:</strong> Set up Redis cluster for application-level caching</li>
+                    <li><strong>Week 4:</strong> Implement model-aware caching with proper invalidation</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 14: Advanced Auto-scaling -->
+        <div class="slide">
+            <h1>Advanced Auto-scaling for Variable Workloads</h1>
+            
+            <h2>🖥️ EC2 & Container Auto-scaling</h2>
+            <div class="strategy-card">
+                <h3>📊 Target-Tracking Policies</h3>
+                <p><strong>Best metrics for scaling:</strong></p>
+                <ul>
+                    <li><strong>ALB RequestCountPerTarget:</strong> Scale based on actual load</li>
+                    <li><strong>CPU Utilization:</strong> Target 70% for optimal cost/performance</li>
+                    <li><strong>Memory Utilization:</strong> For memory-intensive workloads</li>
+                    <li><strong>Custom metrics:</strong> Queue depth, active connections</li>
+                </ul>
+                
+                <p><strong>Predictive Scaling:</strong></p>
+                <ul>
+                    <li><strong>Daily patterns:</strong> Pre-warm capacity for morning traffic</li>
+                    <li><strong>Weekly patterns:</strong> Scale up for Monday morning, down for weekends</li>
+                    <li><strong>Seasonal patterns:</strong> Black Friday, holiday traffic</li>
+                    <li><strong>Business events:</strong> Product launches, marketing campaigns</li>
+                </ul>
+                
+                <div class="code-block">
+Auto Scaling Configuration Example:
+- Target CPU: 70%
+- Scale-out cooldown: 300 seconds
+- Scale-in cooldown: 300 seconds  
+- Predictive scaling: Enabled with 5-minute buffer
+- Instance warm-up: 300 seconds
+- Mix: 50% On-Demand, 50% Spot for cost optimization
+                </div>
+            </div>
+            
+            <h2>☸️ Kubernetes Auto-scaling with Karpenter</h2>
+            <div class="strategy-card">
+                <h3>🚀 EKS Auto Mode & Karpenter</h3>
+                <p><strong>Karpenter advantages:</strong></p>
+                <ul>
+                    <li><strong>Right-sized nodes:</strong> Launch nodes that exactly fit pod requirements</li>
+                    <li><strong>Fast provisioning:</strong> New nodes in under 60 seconds</li>
+                    <li><strong>Spot integration:</strong> Automatically mix On-Demand and Spot instances</li>
+                    <li><strong>Bin packing:</strong> Optimize node utilization to reduce costs</li>
+                    <li><strong>Consolidation:</strong> Automatically replace underutilized nodes</li>
+                </ul>
+                
+                <p><strong>Cost optimization features:</strong></p>
+                <ul>
+                    <li><strong>Instance diversity:</strong> Use multiple instance types to reduce Spot interruptions</li>
+                    <li><strong>Graviton preference:</strong> Prioritize ARM-based instances for better price/performance</li>
+                    <li><strong>Automatic termination:</strong> Remove nodes when pods can fit elsewhere</li>
+                </ul>
+                
+                <div class="code-block">
+Karpenter Cost Impact:
+- Node utilization: 85% vs 65% with Cluster Autoscaler
+- Provisioning time: 45 seconds vs 3-5 minutes
+- Spot usage: 70% vs 30% with better interruption handling
+- Overall savings: 40-60% on compute costs
+                </div>
+            </div>
+            
+            <h2>🤖 SageMaker Endpoint Auto-scaling</h2>
+            <div class="strategy-card">
+                <h3>📈 Application Auto Scaling for ML</h3>
+                <p><strong>Scaling metrics:</strong></p>
+                <ul>
+                    <li><strong>InvocationsPerInstance:</strong> Scale based on request rate per instance</li>
+                    <li><strong>ConcurrencyUtilization:</strong> For serverless inference endpoints</li>
+                    <li><strong>ModelLatency:</strong> Scale when response times increase</li>
+                    <li><strong>CPUUtilization:</strong> For CPU-intensive models</li>
+                </ul>
+                
+                <p><strong>Serverless Inference with Provisioned Concurrency:</strong></p>
+                <ul>
+                    <li><strong>Bursty traffic:</strong> Handle unpredictable spikes automatically</li>
+                    <li><strong>Cold start mitigation:</strong> Keep some capacity warm for P95 latency</li>
+                    <li><strong>Cost optimization:</strong> Pay only for actual usage + small warm pool</li>
+                </ul>
+                
+                <div class="code-block">
+SageMaker Auto-scaling Example:
+- Target metric: InvocationsPerInstance = 100
+- Min instances: 1
+- Max instances: 10  
+- Scale-out cooldown: 60 seconds
+- Scale-in cooldown: 180 seconds
+- Cost savings: 50-70% vs always-on capacity
+                </div>
+            </div>
+            
+            <h2>💾 Database Auto-scaling</h2>
+            <div class="strategy-card">
+                <h3>🗄️ Aurora Serverless v2</h3>
+                <p><strong>Scale-to-zero capability:</strong></p>
+                <ul>
+                    <li><strong>Pay-per-second billing:</strong> Only pay when database is active</li>
+                    <li><strong>Automatic pause/resume:</strong> Pause during idle periods</li>
+                    <li><strong>Instant scaling:</strong> Scale up/down in seconds</li>
+                    <li><strong>Perfect for:</strong> Dev/test, variable workloads, batch processing</li>
+                </ul>
+                
+                <h3>⚡ DynamoDB Auto-scaling</h3>
+                <p><strong>Capacity modes:</strong></p>
+                <ul>
+                    <li><strong>On-Demand:</strong> For unpredictable traffic patterns</li>
+                    <li><strong>Provisioned with auto-scaling:</strong> For steady, predictable traffic</li>
+                    <li><strong>Switch dynamically:</strong> Change modes based on usage patterns</li>
+                </ul>
+                
+                <div class="code-block">
+Database Scaling Cost Comparison:
+Fixed Capacity: $500/month (always provisioned for peak)
+Aurora Serverless v2: $150/month (scales with actual usage)
+DynamoDB On-Demand: $200/month (pay per request)
+Savings: 60-70% for variable workloads
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Auto-scaling Implementation Plan:</strong>
+                <ol>
+                    <li><strong>Week 1:</strong> Set up target-tracking auto-scaling for web tier</li>
+                    <li><strong>Week 2:</strong> Deploy Karpenter for EKS clusters</li>
+                    <li><strong>Week 3:</strong> Enable SageMaker endpoint auto-scaling</li>
+                    <li><strong>Week 4:</strong> Migrate variable databases to serverless options</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 15: Service-Specific Quick Wins -->
+        <div class="slide">
+            <h1>Service-Specific Quick Wins: High-Impact Changes</h1>
+            
+            <h2>💻 Compute Quick Wins</h2>
+            <div class="strategy-card">
+                <h3>📀 Storage Optimization</h3>
+                <p><strong>Migrate gp2 → gp3 EBS volumes:</strong></p>
+                <ul>
+                    <li><strong>Cost savings:</strong> 20% cheaper baseline performance</li>
+                    <li><strong>Performance:</strong> Independent IOPS and throughput scaling</li>
+                    <li><strong>Migration:</strong> Zero-downtime volume modification</li>
+                    <li><strong>Use Compute Optimizer:</strong> Get specific recommendations</li>
+                </ul>
+                
+                <p><strong>Graviton adoption:</strong></p>
+                <ul>
+                    <li><strong>Price/performance:</strong> Up to 40% better than x86</li>
+                    <li><strong>Supported services:</strong> EC2, ECS, EKS, Lambda, RDS</li>
+                    <li><strong>Migration effort:</strong> Usually just change instance type</li>
+                </ul>
+                
+                <p><strong>Spot + On-Demand mix:</strong></p>
+                <ul>
+                    <li><strong>Fault-tolerant workloads:</strong> 70-90% Spot instances</li>
+                    <li><strong>Critical workloads:</strong> 20-30% Spot for cost optimization</li>
+                    <li><strong>Auto Scaling Groups:</strong> Automatic replacement of interrupted instances</li>
+                </ul>
+                
+                <div class="code-block">
+Compute Quick Wins ROI:
+- gp2 → gp3 migration: 20% storage cost reduction
+- Graviton adoption: 20-40% compute cost reduction  
+- Spot instance mix: 50-80% cost reduction for batch workloads
+- Combined impact: 30-50% total compute savings
+                </div>
+            </div>
+            
+            <h2>💾 Storage Quick Wins</h2>
+            <div class="strategy-card">
+                <h3>🗄️ S3 Intelligent-Tiering</h3>
+                <p><strong>When to use:</strong></p>
+                <ul>
+                    <li><strong>Unknown access patterns:</strong> Data with unpredictable usage</li>
+                    <li><strong>Variable access:</strong> Hot data that becomes cold over time</li>
+                    <li><strong>No retrieval fees:</strong> Unlike Glacier, no charges for accessing data</li>
+                    <li><strong>Small monitoring charge:</strong> $0.0025 per 1,000 objects</li>
+                </ul>
+                
+                <p><strong>Lifecycle policies for predictable data:</strong></p>
+                <ul>
+                    <li><strong>30 days:</strong> Standard → Standard-IA (50% savings)</li>
+                    <li><strong>90 days:</strong> Standard-IA → Glacier Flexible (70% savings)</li>
+                    <li><strong>365 days:</strong> Glacier → Deep Archive (80% savings)</li>
+                </ul>
+                
+                <p><strong>S3 Express One Zone:</strong></p>
+                <ul>
+                    <li><strong>Ultra-low latency:</strong> Single-digit millisecond access</li>
+                    <li><strong>Use case:</strong> Replace expensive compute caching</li>
+                    <li><strong>Cost trade-off:</strong> Higher storage cost, lower compute cost</li>
+                </ul>
+            </div>
+            
+            <h2>🌐 Network & Egress Optimization</h2>
+            <div class="strategy-card">
+                <h3>💸 Eliminate NAT Gateway Costs</h3>
+                <p><strong>VPC Gateway Endpoints (Free):</strong></p>
+                <ul>
+                    <li><strong>S3 Gateway Endpoint:</strong> Route S3 traffic through private network</li>
+                    <li><strong>DynamoDB Gateway Endpoint:</strong> Free access to DynamoDB</li>
+                    <li><strong>Cost impact:</strong> $0.045/GB NAT charges eliminated</li>
+                </ul>
+                
+                <p><strong>PrivateLink Endpoints:</strong></p>
+                <ul>
+                    <li><strong>Producer-consumer services:</strong> Direct private connections</li>
+                    <li><strong>AWS services:</strong> SQS, SNS, Lambda without internet</li>
+                    <li><strong>Cost:</strong> $0.01/hour + $0.01/GB (often cheaper than NAT)</li>
+                </ul>
+                
+                <p><strong>Traffic optimization:</strong></p>
+                <ul>
+                    <li><strong>Keep traffic in-AZ:</strong> Avoid $0.01/GB inter-AZ charges</li>
+                    <li><strong>CloudFront for egress:</strong> Reduce internet data transfer costs</li>
+                    <li><strong>Regional placement:</strong> Process data where it lives</li>
+                </ul>
+                
+                <div class="code-block">
+Network Cost Optimization Example:
+Before: 1TB/month through NAT Gateway = $45
+After: VPC Endpoints + optimized routing = $5
+Monthly savings: $40 per TB (89% reduction)
+                </div>
+            </div>
+            
+            <h2>📊 Observability & Spend Control</h2>
+            <div class="strategy-card">
+                <h3>🚨 Proactive Cost Monitoring</h3>
+                <p><strong>Cost Anomaly Detection setup:</strong></p>
+                <ul>
+                    <li><strong>Service-level monitors:</strong> Separate alerts for EC2, S3, SageMaker</li>
+                    <li><strong>Product-level monitors:</strong> Track costs per application</li>
+                    <li><strong>Environment-level:</strong> Different thresholds for prod vs dev</li>
+                </ul>
+                
+                <p><strong>Budget configuration:</strong></p>
+                <ul>
+                    <li><strong>Forecasted budgets:</strong> Alert on projected overspend</li>
+                    <li><strong>Actual budgets:</strong> Alert on current spending</li>
+                    <li><strong>Multiple thresholds:</strong> 50%, 80%, 100%, 120%</li>
+                </ul>
+                
+                <p><strong>Alert integration:</strong></p>
+                <ul>
+                    <li><strong>Slack webhooks:</strong> Real-time team notifications</li>
+                    <li><strong>SNS topics:</strong> Trigger automated responses</li>
+                    <li><strong>Lambda functions:</strong> Automatic cost mitigation actions</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Quick Wins Checklist (Do This Week):</strong>
+                <ul>
+                    <li>☐ Enable Cost Anomaly Detection for top 5 services</li>
+                    <li>☐ Add S3/DynamoDB Gateway Endpoints to all VPCs</li>
+                    <li>☐ Convert gp2 volumes to gp3 (start with largest volumes)</li>
+                    <li>☐ Turn on S3 Intelligent-Tiering for all buckets</li>
+                    <li>☐ Front public APIs with CloudFront</li>
+                    <li>☐ Evaluate Graviton instances for CPU workloads</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: 30/60/90 Day Implementation Plan -->
+        <div class="slide">
+            <h1>Concrete 30/60/90-Day Implementation Plan</h1>
+            
+            <h2>📅 First 30 Days: Foundation & Quick Wins</h2>
+            <div class="strategy-card">
+                <h3>🏗️ Week 1: Visibility & Baseline</h3>
+                <ul>
+                    <li><strong>Enable CUR + Athena:</strong> Set up detailed billing analysis</li>
+                    <li><strong>Create baseline dashboards:</strong> Total cost, by BU, by product, by environment</li>
+                    <li><strong>Identify top 20 spenders:</strong> Focus optimization efforts</li>
+                    <li><strong>Standardize tagging:</strong> Implement mandatory tag policy</li>
+                </ul>
+                
+                <h3>⚡ Week 2: Immediate Optimizations</h3>
+                <ul>
+                    <li><strong>Turn on Rightsizing + Compute Optimizer:</strong> Get actionable recommendations</li>
+                    <li><strong>Execute low-risk downsizes:</strong> ≤20% utilization, dev/test first</li>
+                    <li><strong>Activate tags for billing:</strong> Enable cost allocation</li>
+                    <li><strong>Deploy CloudFront:</strong> Front public APIs and assets</li>
+                </ul>
+                
+                <h3>🚀 Week 3-4: Infrastructure Optimization</h3>
+                <ul>
+                    <li><strong>Add API Gateway caching:</strong> Cache read-heavy endpoints</li>
+                    <li><strong>VPC endpoints:</strong> Eliminate NAT Gateway costs</li>
+                    <li><strong>gp2 → gp3 migration:</strong> 20% storage cost reduction</li>
+                    <li><strong>S3 Intelligent-Tiering:</strong> Automatic cost optimization</li>
+                </ul>
+                
+                <p><strong>Expected 30-day results:</strong> 15-25% cost reduction</p>
+            </div>
+            
+            <h2>📈 Next 60 Days: Strategic Optimizations</h2>
+            <div class="strategy-card">
+                <h3>🎯 Week 5-6: Advanced Compute</h3>
+                <ul>
+                    <li><strong>Pilot Graviton instances:</strong> Test ARM-based instances on one service</li>
+                    <li><strong>Implement Spot instances:</strong> Start with batch workloads and ML training</li>
+                    <li><strong>Measure performance/$:</strong> Validate cost vs performance trade-offs</li>
+                </ul>
+                
+                <h3>💾 Week 7-8: Storage & Caching</h3>
+                <ul>
+                    <li><strong>S3 lifecycle policies:</strong> Move cold data to cheaper tiers</li>
+                    <li><strong>Multi-layer caching:</strong> CloudFront → API cache → Redis → model cache</li>
+                    <li><strong>Bedrock Prompt Caching:</strong> Enable for applicable models</li>
+                </ul>
+                
+                <h3>☸️ Week 9-10: Container Optimization</h3>
+                <ul>
+                    <li><strong>Deploy Karpenter:</strong> EKS auto-scaling with consolidation</li>
+                    <li><strong>Spot instance pools:</strong> Mix On-Demand + Spot for resilience</li>
+                    <li><strong>Resource right-sizing:</strong> Optimize pod CPU/memory requests</li>
+                </ul>
+                
+                <p><strong>Expected 60-day results:</strong> Additional 15-20% cost reduction</p>
+            </div>
+            
+            <h2>🎯 By 90 Days: Advanced & Governance</h2>
+            <div class="strategy-card">
+                <h3>💰 Week 11-12: Procurement Optimization</h3>
+                <ul>
+                    <li><strong>Savings Plans analysis:</strong> Lock in discounts for stable baseload</li>
+                    <li><strong>SageMaker Savings Plans:</strong> Commit to steady inference workloads</li>
+                    <li><strong>Reserved Instance strategy:</strong> 1-year commitments for predictable workloads</li>
+                </ul>
+                
+                <h3>🤖 Week 13-14: ML Optimization</h3>
+                <ul>
+                    <li><strong>SageMaker Inference Recommender:</strong> Optimize instance types for models</li>
+                    <li><strong>Endpoint auto-scaling:</strong> Scale based on actual traffic</li>
+                    <li><strong>Multi-Model Endpoints:</strong> Consolidate long-tail models</li>
+                </ul>
+                
+                <h3>🏛️ Week 15-16: Governance & Culture</h3>
+                <ul>
+                    <li><strong>Business unit chargeback:</strong> Use Cost Categories for accountability</li>
+                    <li><strong>Unit cost KPI dashboard:</strong> Publish to executive team</li>
+                    <li><strong>Monthly optimization rituals:</strong> Embed in team processes</li>
+                </ul>
+                
+                <p><strong>Expected 90-day results:</strong> Additional 10-15% cost reduction</p>
+            </div>
+            
+            <h2>📊 Total Expected Impact</h2>
+            <div class="strategy-card">
+                <h3>💰 Cumulative Cost Savings</h3>
+                <ul>
+                    <li><strong>30 days:</strong> 15-25% reduction (quick wins)</li>
+                    <li><strong>60 days:</strong> 30-45% total reduction (strategic optimizations)</li>
+                    <li><strong>90 days:</strong> 40-60% total reduction (governance + procurement)</li>
+                </ul>
+                
+                <h3>🚀 Performance Improvements</h3>
+                <ul>
+                    <li><strong>Response times:</strong> 50-80% improvement through caching</li>
+                    <li><strong>Reliability:</strong> Better through auto-scaling and redundancy</li>
+                    <li><strong>Visibility:</strong> 95%+ cost attribution through tagging</li>
+                    <li><strong>Agility:</strong> Faster deployments with optimized infrastructure</li>
+                </ul>
+                
+                <h3>🎯 Cultural Changes</h3>
+                <ul>
+                    <li><strong>Cost consciousness:</strong> Teams consider cost in all decisions</li>
+                    <li><strong>Accountability:</strong> Clear ownership of cloud spending</li>
+                    <li><strong>Continuous improvement:</strong> Regular optimization reviews</li>
+                    <li><strong>Innovation:</strong> More budget available for new initiatives</li>
+                </ul>
+            </div>
+            
+            <div class="highlight">
+                <strong>🎯 Success Metrics to Track:</strong>
+                <ul>
+                    <li><strong>Monthly cost trend:</strong> Should decrease 5-10% each month</li>
+                    <li><strong>Unit economics:</strong> $/transaction, $/user, $/inference improving</li>
+                    <li><strong>Resource utilization:</strong> Target 70-80% average across services</li>
+                    <li><strong>Team engagement:</strong> 100% of teams know their monthly costs</li>
+                    <li><strong>Optimization velocity:</strong> Number of optimizations implemented per month</li>
+                </ul>
+                
+                <p><strong>Remember:</strong> Cost optimization is a journey, not a destination. Set up processes for continuous improvement!</p>
+            </div>
+        </div>
+    </div>
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total-slides').textContent = totalSlides;
+        
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+        }
+        
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+        
+        function previousSlide() {
+            showSlide(currentSlide - 1);
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+    </script>
+</body>
+</html>
